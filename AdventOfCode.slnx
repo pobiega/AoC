@@ -8,4 +8,7 @@
     <Project Path="src/AdventOfCode.Common/AdventOfCode.Common.csproj" />
     <Project Path="src/AdventOfCode.Y2026/AdventOfCode.Y2026.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AdventOfCode.Common.Tests/AdventOfCode.Common.Tests.csproj" />
+  </Folder>
 </Solution>
