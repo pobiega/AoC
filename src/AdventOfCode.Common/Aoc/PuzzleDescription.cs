@@ -14,6 +14,13 @@ public sealed partial class PuzzleDescription
 
     public int PartCount => Articles.Count;
 
+    /// <summary>"Day 1: Secret Entrance", or null if there is no description.</summary>
+    public string? Title =>
+        Articles.Count == 0 ? null
+        : Regex.Match(Articles[0], @"<h2[^>]*>---\s*(.*?)\s*---</h2>") is { Success: true } m
+            ? WebUtility.HtmlDecode(m.Groups[1].Value)
+            : null;
+
     /// <summary>Parses either a full puzzle page or the cached articles file.</summary>
     public static PuzzleDescription Parse(string html) =>
         new(ArticleRegex().Matches(html).Select(m => m.Groups["body"].Value).ToList());

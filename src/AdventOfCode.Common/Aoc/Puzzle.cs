@@ -7,6 +7,7 @@ namespace AdventOfCode.Common.Aoc;
 /// <item><c>puzzle.md</c> – the same, rendered as Markdown for reading</item>
 /// <item><c>input.txt</c> – your personal input</item>
 /// <item><c>sample1.txt</c>, <c>sample2.txt</c>, … – every code block from the description</item>
+/// <item><c>sampleN.answers.txt</c> – optional expected answers, written by you (line 1 = part 1, line 2 = part 2)</item>
 /// </list>
 /// Missing files are downloaded; existing files are never overwritten.
 /// </summary>
@@ -22,8 +23,8 @@ public sealed class Puzzle
         Day = day;
         Directory = directory;
         Description = description;
-        RawInput = rawInput;
-        Samples = SampleFiles(directory).Select(File.ReadAllText).ToList();
+        Input = new PuzzleInput(rawInput);
+        Samples = LoadSamples(directory);
     }
 
     public int Year { get; }
@@ -31,16 +32,25 @@ public sealed class Puzzle
     public string Directory { get; }
     public PuzzleDescription Description { get; }
 
-    /// <summary>The input exactly as downloaded.</summary>
-    public string RawInput { get; }
+    /// <summary>Your personal input.</summary>
+    public PuzzleInput Input { get; }
 
-    /// <summary>The input with the trailing newline removed.</summary>
-    public string Input => RawInput.TrimEnd('\r', '\n');
+    /// <summary>sample1.txt, sample2.txt, … (index 0 is sample1).</summary>
+    public IReadOnlyList<PuzzleInput> Samples { get; }
 
-    public string[] Lines => Input.Split('\n');
-
-    /// <summary>Contents of sample1.txt, sample2.txt, … (index 0 is sample1).</summary>
-    public IReadOnlyList<string> Samples { get; }
+    /// <summary>
+    /// The expected answer for <paramref name="part"/> from <c>{sample}.answers.txt</c>
+    /// (line 1 = part 1, line 2 = part 2), or null if missing or empty.
+    /// </summary>
+    public string? ExpectedAnswer(PuzzleInput sample, int part)
+    {
+        var path = Path.Combine(Directory, $"{sample.Name}.answers.txt");
+        if (!File.Exists(path))
+            return null;
+        var lines = File.ReadAllLines(path);
+        var answer = lines.Length >= part ? lines[part - 1].Trim() : "";
+        return answer.Length == 0 ? null : answer;
+    }
 
     public string InputPath => Path.Combine(Directory, InputFile);
     public string DescriptionPath => Path.Combine(Directory, MarkdownFile);
@@ -117,14 +127,16 @@ public sealed class Puzzle
         }
     }
 
-    private static IEnumerable<string> SampleFiles(string dir)
+    private static List<PuzzleInput> LoadSamples(string dir)
     {
-        for (var i = 1;; i++)
+        var samples = new List<PuzzleInput>();
+        for (var i = 1; ; i++)
         {
-            var path = Path.Combine(dir, $"sample{i}.txt");
+            var name = $"sample{i}";
+            var path = Path.Combine(dir, $"{name}.txt");
             if (!File.Exists(path))
-                yield break;
-            yield return path;
+                return samples;
+            samples.Add(new PuzzleInput(File.ReadAllText(path), name, isSample: true));
         }
     }
 }
