@@ -7,7 +7,8 @@ namespace AdventOfCode.Common.Aoc;
 /// <item><c>puzzle.md</c> – the same, rendered as Markdown for reading</item>
 /// <item><c>input.txt</c> – your personal input</item>
 /// <item><c>sample1.txt</c>, <c>sample2.txt</c>, … – every code block from the description</item>
-/// <item><c>sampleN.answers.txt</c> – optional expected answers, written by you (line 1 = part 1, line 2 = part 2)</item>
+/// <item><c>sampleN.answers.txt</c> – expected answers (line 1 = part 1, line 2 = part 2). Created next to each
+/// sample and pre-filled with a guess from the description whenever it is downloaded; empty lines are never checked.</item>
 /// </list>
 /// Missing files are downloaded; existing files are never overwritten.
 /// </summary>
@@ -86,6 +87,7 @@ public sealed class Puzzle
         bool refreshDescription, Func<AocClient> client, CancellationToken ct)
     {
         PuzzleDescription description;
+        var downloaded = false;
         if (!refreshDescription && File.Exists(htmlPath))
         {
             description = PuzzleDescription.Parse(await File.ReadAllTextAsync(htmlPath, ct));
@@ -99,6 +101,7 @@ public sealed class Puzzle
 
             await File.WriteAllTextAsync(htmlPath, description.ToHtml(), ct);
             await File.WriteAllTextAsync(Path.Combine(dir, MarkdownFile), description.ToMarkdown(), ct);
+            downloaded = true;
         }
 
         var markdownPath = Path.Combine(dir, MarkdownFile);
@@ -106,6 +109,8 @@ public sealed class Puzzle
             await File.WriteAllTextAsync(markdownPath, description.ToMarkdown(), ct);
 
         await WriteMissingSamplesAsync(dir, description, ct);
+        if (downloaded)
+            await FillGuessedAnswersAsync(dir, description, ct);
 
         if (!File.Exists(inputPath))
         {
@@ -122,10 +127,34 @@ public sealed class Puzzle
         for (var i = 0; i < samples.Count; i++)
         {
             var path = Path.Combine(dir, $"sample{i + 1}.txt");
-            if (!File.Exists(path))
-                await File.WriteAllTextAsync(path, samples[i], ct);
+            if (File.Exists(path))
+                continue;
+            await File.WriteAllTextAsync(path, samples[i], ct);
+
+            var answersPath = AnswersPath(dir, i + 1);
+            if (!File.Exists(answersPath))
+                await File.WriteAllTextAsync(answersPath, "", ct);
         }
     }
+
+    /// <summary>Puts each guessed example answer into its sample's answers file, unless that line is already filled in.</summary>
+    private static async Task FillGuessedAnswersAsync(string dir, PuzzleDescription description, CancellationToken ct)
+    {
+        foreach (var (part, sample, answer) in description.ExampleAnswers())
+        {
+            var path = AnswersPath(dir, sample + 1);
+            var lines = File.Exists(path) ? (await File.ReadAllLinesAsync(path, ct)).ToList() : [];
+            while (lines.Count < 2)
+                lines.Add("");
+            if (lines[part - 1].Trim().Length > 0)
+                continue;
+
+            lines[part - 1] = answer;
+            await File.WriteAllTextAsync(path, string.Join("\n", lines).TrimEnd('\n') + "\n", ct);
+        }
+    }
+
+    private static string AnswersPath(string dir, int sampleNumber) => Path.Combine(dir, $"sample{sampleNumber}.answers.txt");
 
     private static List<PuzzleInput> LoadSamples(string dir)
     {

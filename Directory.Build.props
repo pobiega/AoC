@@ -6,4 +6,12 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
+
+  <!-- Year projects (AdventOfCode.YNNNN) show data/NNNN/ as a "Data" folder in the IDE. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('AdventOfCode.Y'))">
+    <AocYear>$(MSBuildProjectName.Substring(14))</AocYear>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(AocYear)' != ''">
+    <None Include="$(MSBuildThisFileDirectory)data/$(AocYear)/**/*" LinkBase="Data" />
+  </ItemGroup>
 </Project>

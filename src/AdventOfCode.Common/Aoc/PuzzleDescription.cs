@@ -36,10 +36,39 @@ public sealed partial class PuzzleDescription
     public IReadOnlyList<string> Samples() =>
         Articles
             .SelectMany(a => PreRegex().Matches(a))
-            .Select(m => ToPlainText(m.Groups["body"].Value))
-            .Select(s => s.TrimEnd('\n') + "\n")
+            .Select(BlockText)
             .Distinct()
             .ToList();
+
+    /// <summary>
+    /// Best guess at each part's example answer: the last bold code (<c>&lt;code&gt;&lt;em&gt;</c>) in that part's text.
+    /// It belongs to the part's first code block, or to sample 1 when the part has none ("using the same example").
+    /// <c>Sample</c> is an index into <see cref="Samples"/>. Parts without a guess are left out.
+    /// </summary>
+    public IReadOnlyList<(int Part, int Sample, string Answer)> ExampleAnswers()
+    {
+        var samples = Samples().ToList();
+        var guesses = new List<(int, int, string)>();
+        if (samples.Count == 0)
+            return guesses;
+
+        for (var part = 1; part <= Articles.Count; part++)
+        {
+            var article = Articles[part - 1];
+            var answer = AnswerRegex().Matches(article).LastOrDefault();
+            if (answer is null)
+                continue;
+
+            var firstBlock = PreRegex().Match(article);
+            var sample = firstBlock.Success ? Math.Max(0, samples.IndexOf(BlockText(firstBlock))) : 0;
+            var text = ToPlainText(answer.Groups["a"].Success ? answer.Groups["a"].Value : answer.Groups["b"].Value).Trim();
+            guesses.Add((part, sample, text));
+        }
+
+        return guesses;
+    }
+
+    private static string BlockText(Match pre) => ToPlainText(pre.Groups["body"].Value).TrimEnd('\n') + "\n";
 
     public string ToMarkdown()
     {
@@ -87,6 +116,9 @@ public sealed partial class PuzzleDescription
 
     [GeneratedRegex(@"<article class=""day-desc"">(?<body>.*?)</article>", RegexOptions.Singleline)]
     private static partial Regex ArticleRegex();
+
+    [GeneratedRegex(@"<code><em>(?<a>[^<]*)</em></code>|<em><code>(?<b>[^<]*)</code></em>")]
+    private static partial Regex AnswerRegex();
 
     [GeneratedRegex(@"<pre><code>(?<body>.*?)</code></pre>", RegexOptions.Singleline)]
     private static partial Regex PreRegex();

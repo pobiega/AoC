@@ -56,6 +56,52 @@ public class PuzzleDescriptionTests
     }
 
     [Fact]
+    public void Example_answer_is_the_last_bold_code_and_belongs_to_the_parts_first_block()
+    {
+        var answers = PuzzleDescription.Parse(Page).ExampleAnswers();
+
+        // Part 1 says "The answer is 10" for sample 1; part 2 has no bold code, so no guess.
+        Assert.Equal([(1, 0, "10")], answers);
+    }
+
+    [Fact]
+    public void Part_two_without_its_own_example_answers_for_sample_one()
+    {
+        const string page = """
+            <article class="day-desc"><h2>--- Day 1: X ---</h2>
+            <pre><code>L68
+            R48
+            </code></pre>
+            <pre><code><em>step</em> diagram
+            </code></pre>
+            <p>Here, it points at zero <code><em>3</em></code> times.</p></article>
+            <article class="day-desc"><h2>--- Part Two ---</h2>
+            <p>Using the same example, the answer is <em><code>6</code></em>.</p></article>
+            """;
+
+        var answers = PuzzleDescription.Parse(page).ExampleAnswers();
+
+        Assert.Equal([(1, 0, "3"), (2, 0, "6")], answers);
+    }
+
+    [Fact]
+    public void Part_two_with_a_new_example_answers_for_that_sample()
+    {
+        const string page = """
+            <article class="day-desc"><h2>--- Day 2: Y ---</h2>
+            <pre><code>abc
+            </code></pre><p>Total: <code><em>161</em></code>.</p></article>
+            <article class="day-desc"><h2>--- Part Two ---</h2>
+            <pre><code>xyz
+            </code></pre><p>Now it is <code><em>48</em></code>.</p></article>
+            """;
+
+        var answers = PuzzleDescription.Parse(page).ExampleAnswers();
+
+        Assert.Equal([(1, 0, "161"), (2, 1, "48")], answers);
+    }
+
+    [Fact]
     public void Cached_html_round_trips()
     {
         var original = PuzzleDescription.Parse(Page);
