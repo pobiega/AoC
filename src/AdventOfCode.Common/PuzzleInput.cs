@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Numerics;
 using System.Text.RegularExpressions;
 
 namespace AdventOfCode.Common;
@@ -41,6 +43,26 @@ public sealed partial class PuzzleInput
 
     /// <summary>A new grid with every character mapped, e.g. <c>ToGrid(c =&gt; c - '0')</c>.</summary>
     public Grid<T> ToGrid<T>(Func<char, T> map) => Grid<T>.FromLines(Lines, map);
+
+    /// <summary>
+    /// Parses each line as one number, e.g. <c>input.AsNumbers&lt;int&gt;().Sum()</c>.
+    /// Uses the invariant culture, so decimals use '.' whatever the machine's locale.
+    /// </summary>
+    public T[] AsNumbers<T>() where T : INumber<T>
+    {
+        var lines = Lines;
+        var numbers = new T[lines.Length];
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (!T.TryParse(lines[i].Trim(), CultureInfo.InvariantCulture, out var n))
+                throw new FormatException($"{Name} line {i + 1}: '{lines[i]}' is not a {typeof(T).Name}.");
+            numbers[i] = n;
+        }
+        return numbers;
+    }
+
+    /// <summary>Parses each line as a <see cref="long"/>, e.g. <c>input.AsNumbers().Sum()</c>.</summary>
+    public long[] AsNumbers() => AsNumbers<long>();
 
     /// <summary>Every integer in the text, including negative ones.</summary>
     public int[] Ints() => NumberRegex().Matches(Text).Select(m => int.Parse(m.Value)).ToArray();

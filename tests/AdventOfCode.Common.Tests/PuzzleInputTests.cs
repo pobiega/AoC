@@ -83,6 +83,42 @@ public class PuzzleInputTests
     }
 
     [Fact]
+    public void AsNumbers_parses_one_long_per_line()
+    {
+        var input = new PuzzleInput("199\n-200\n+208\n3000000000\n");
+
+        Assert.Equal(3_000_000_207L, input.AsNumbers().Sum());
+    }
+
+    [Fact]
+    public void AsNumbers_can_parse_any_number_type()
+    {
+        var input = new PuzzleInput("1.5\n2.25");
+
+        Assert.Equal([1, 2], new PuzzleInput("1\n2").AsNumbers<int>());
+        Assert.Equal(3.75, input.AsNumbers<double>().Sum()); // '.' decimals regardless of locale
+    }
+
+    [Fact]
+    public void AsNumbers_on_chunks_for_grouped_lists()
+    {
+        // Elves carrying calories, groups separated by blank lines: the biggest total.
+        var input = new PuzzleInput("1000\n2000\n\n4000\n\n5000\n6000");
+
+        Assert.Equal(11000, input.Chunks.Max(c => c.AsNumbers().Sum()));
+    }
+
+    [Fact]
+    public void AsNumbers_reports_the_bad_line()
+    {
+        var input = new PuzzleInput("1\nx\n3");
+
+        var e = Assert.Throws<FormatException>(() => input.AsNumbers());
+
+        Assert.Contains("line 2", e.Message);
+    }
+
+    [Fact]
     public void ToGrid_gives_a_char_grid()
     {
         var input = new PuzzleInput("#.\n.S");
