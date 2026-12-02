@@ -14,7 +14,8 @@ namespace AdventOfCode.Common;
 /// <item><c>--samples</c> / <c>--input</c> – run only the samples / only the real input.</item>
 /// </list>
 /// If <c>DayNN.cs</c> doesn't exist yet it is created from a template.
-/// Expected sample answers can be put in <c>sampleN.answers.txt</c> (line 1 = part 1, line 2 = part 2).
+/// Expected sample answers go in <c>sampleN.answers.txt</c> (line 1 = part 1, line 2 = part 2). A sample only runs
+/// for the parts it has answers for; with no answers at all it runs for both, unchecked.
 /// </summary>
 public static class Runner
 {
@@ -64,18 +65,19 @@ public static class Runner
         Console.WriteLine($"{year} {puzzle.Description.Title ?? $"Day {day}"}");
         Console.WriteLine($"  {puzzle.DescriptionPath}");
 
-        var inputs = new List<PuzzleInput>();
-        if (runSamples)
-            inputs.AddRange(puzzle.Samples);
-        if (runInput)
-            inputs.Add(puzzle.Input);
-
-        var nameWidth = inputs.Count == 0 ? 0 : inputs.Max(i => i.Name.Length);
+        var nameWidth = puzzle.Samples.Append(puzzle.Input).Max(i => i.Name.Length);
         var failed = false;
         foreach (var (part, func) in new (int, Func<PuzzleInput, object?>)[] { (1, solution.Part1), (2, solution.Part2) })
         {
             Console.WriteLine();
             Console.WriteLine($"Part {part}");
+
+            var inputs = new List<PuzzleInput>();
+            if (runSamples)
+                inputs.AddRange(puzzle.SamplesFor(part));
+            if (runInput)
+                inputs.Add(puzzle.Input);
+
             foreach (var input in inputs)
             {
                 var expected = input.IsSample ? puzzle.ExpectedAnswer(input, part) : null;

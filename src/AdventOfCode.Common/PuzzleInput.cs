@@ -6,7 +6,7 @@ namespace AdventOfCode.Common;
 
 /// <summary>
 /// Puzzle input (or a sample, or one chunk of either) with the common ways of reading it.
-/// Line endings are normalised to \n and trailing newlines are removed; leading whitespace is kept.
+/// Line endings are normalized to \n and trailing newlines are removed; leading whitespace is kept.
 /// </summary>
 public sealed partial class PuzzleInput
 {

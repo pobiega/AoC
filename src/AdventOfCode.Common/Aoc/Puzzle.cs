@@ -53,6 +53,17 @@ public sealed class Puzzle
         return answer.Length == 0 ? null : answer;
     }
 
+    /// <summary>
+    /// Whether <paramref name="sample"/> is used for <paramref name="part"/>: a sample belongs to the parts its
+    /// answers file has answers for. With no answers at all it is used for both parts (unchecked).
+    /// </summary>
+    public bool IsSampleFor(PuzzleInput sample, int part) =>
+        ExpectedAnswer(sample, part) is not null
+        || (ExpectedAnswer(sample, 1) is null && ExpectedAnswer(sample, 2) is null);
+
+    /// <summary>The samples used for <paramref name="part"/> (see <see cref="IsSampleFor"/>).</summary>
+    public IEnumerable<PuzzleInput> SamplesFor(int part) => Samples.Where(s => IsSampleFor(s, part));
+
     public string InputPath => Path.Combine(Directory, InputFile);
     public string DescriptionPath => Path.Combine(Directory, MarkdownFile);
 
