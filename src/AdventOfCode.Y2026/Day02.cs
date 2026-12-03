@@ -4,7 +4,7 @@ public sealed class Day02 : Solution
 {
     private const string Waypoints = "roygbv";
 
-    public override object? Part1(PuzzleInput input)
+    public override object Part1(PuzzleInput input)
     {
         var result = 0L;
         var current = Waypoints[0];
@@ -32,9 +32,9 @@ public sealed class Day02 : Solution
         return nextIndex - currentIndex;
     }
 
-    public override object? Part2(PuzzleInput input)
+    public override object Part2(PuzzleInput input)
     {
-        var part2Waypoints = "rvbgyo";
+        const string part2Waypoints = "rvbgyo";
         
         var histo = input.Text
             .ToCharArray()
